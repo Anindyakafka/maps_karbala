@@ -13,11 +13,12 @@ route:
 basemap:
   name: "Bartholomew world map"
   tile_url: "https://mapseries-tilesets.s3.amazonaws.com/bartholomew-world/{z}/{x}/{y}.png"
-  zoom: 4
+  # Zoom 7 is the highest available level; 8 and above return no tiles.
+  zoom: 7
   cache_dir: "data/tiles/bartholomew-world"
   user_agent: "maps-karbala/0.1 (research image project)"
   attribution: "Bartholomew's Times Survey Atlas of the World (1920), National Library of Scotland"
-frame: {west: 37.0, south: 16.0, east: 96.0, north: 38.0, width_px: 3200, margin_px: 150}
+frame: {west: 40.0, south: 20.5, east: 92.0, north: 35.5, width_px: 6000, margin_px: 220}
 style:
   route_color: "#9f2f25"
   route_outline: "#f4e7cc"
@@ -25,3 +26,10 @@ style:
   text_color: "#17130f"
   paper_color: "#eee1c4"
   route_width_px: 16
+render_profiles:
+  - {name: "00_complete_corridor", title: "Karbala to Krishnanagar — complete driving route", west: 40.0, south: 20.5, east: 92.0, north: 35.5, width_px: 6000}
+  - {name: "01_karbala_to_iran", title: "Route detail 1 — Karbala to Iran", west: 42.0, south: 27.0, east: 58.0, north: 35.0, width_px: 4800}
+  - {name: "02_iran_to_balochistan", title: "Route detail 2 — Iran to Balochistan", west: 55.0, south: 24.0, east: 70.0, north: 32.0, width_px: 4800}
+  - {name: "03_across_pakistan", title: "Route detail 3 — across Pakistan", west: 67.0, south: 23.0, east: 78.0, north: 31.0, width_px: 4800}
+  - {name: "04_north_india", title: "Route detail 4 — North India", west: 75.0, south: 23.0, east: 85.0, north: 31.0, width_px: 4800}
+  - {name: "05_bengal_and_krishnanagar", title: "Route detail 5 — Bengal and Krishnanagar", west: 82.0, south: 21.5, east: 90.0, north: 27.0, width_px: 4800}

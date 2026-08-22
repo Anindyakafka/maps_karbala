@@ -10,11 +10,12 @@ image can be traced to the exact route data and settings that produced it.
 
 ## Status
 
-This repository contains the project structure, configuration, provenance notes,
-and the first renderer. A verified modern route has not yet been committed.
-Until `data/routes/karbala_to_nadia.geojson` exists, the renderer deliberately
-draws a dashed geodesic **concept line** and labels it as such. It must not be
-presented as a road, rail, or historical itinerary.
+The project now contains an OSRM/OpenStreetMap driving route acquired on
+2026-08-22: 5,733 km and 42,795 geometry vertices. It is an automated modern
+route and is marked `unreviewed` in its GeoJSON metadata; border crossings and
+real-world accessibility must be checked before publication. If the route file
+is absent, the renderer deliberately substitutes and labels a dashed geodesic
+**concept line** rather than presenting it as a real route.
 
 ## Why Python
 
@@ -56,6 +57,13 @@ once; subsequent renders use the cache. Override defaults with, for example:
 
 ```powershell
 karbala-map render --config config/project.yml --output outputs/test.png
+```
+
+Render the high-resolution complete corridor and all overlapping detail plates:
+
+```powershell
+karbala-map acquire-route
+karbala-map render-all
 ```
 
 ## Supplying a modern route

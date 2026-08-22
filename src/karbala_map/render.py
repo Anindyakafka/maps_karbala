@@ -70,11 +70,17 @@ def dashed_line(draw: ImageDraw.ImageDraw, points, fill: str, width: int) -> Non
         draw.line([start, end], fill=fill, width=width)
 
 
-def render_project(config_path: Path, output_path: Path | None = None) -> Path:
+def render_project(
+    config_path: Path,
+    output_path: Path | None = None,
+    frame_override: dict | None = None,
+    title_override: str | None = None,
+) -> Path:
     config_path = config_path.resolve()
     root = config_path.parent.parent
     cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    frame, basemap, style = cfg["frame"], cfg["basemap"], cfg["style"]
+    frame = {**cfg["frame"], **(frame_override or {})}
+    basemap, style = cfg["basemap"], cfg["style"]
     zoom = int(basemap["zoom"])
     left, top = world_pixel(frame["west"], frame["north"], zoom)
     right, bottom = world_pixel(frame["east"], frame["south"], zoom)
@@ -111,20 +117,31 @@ def render_project(config_path: Path, output_path: Path | None = None) -> Path:
     route, is_concept = load_route(root / cfg["route"]["path"], origin, destination)
     route_points = [canvas_point(point) for point in route]
     width = int(style["route_width_px"])
-    draw.line(route_points, fill=style["route_outline"], width=width + 10, joint="curve")
+    route_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    route_draw = ImageDraw.Draw(route_layer)
+    route_draw.line(route_points, fill=style["route_outline"], width=width + 10, joint="curve")
     if is_concept:
-        dashed_line(draw, route_points, style["route_color"], width)
+        dashed_line(route_draw, route_points, style["route_color"], width)
     else:
-        draw.line(route_points, fill=style["route_color"], width=width, joint="curve")
+        route_draw.line(route_points, fill=style["route_color"], width=width, joint="curve")
+    map_box = (margin, margin, margin + target_width, margin + map_height)
+    clipped_route = route_layer.crop(map_box)
+    canvas.paste(clipped_route, (margin, margin), clipped_route)
+    draw = ImageDraw.Draw(canvas)
 
     for place, point in ((origin_cfg, origin), (destination_cfg, destination)):
         x, y = canvas_point(point)
         draw.ellipse((x-15, y-15, x+15, y+15), fill=style["marker_fill"],
                      outline=style["paper_color"], width=5)
-        draw.text((x+24, y-20), place["name"], font=font(34, True), fill=style["text_color"],
+        label_font = font(34, True)
+        label_box = draw.textbbox((0, 0), place["name"], font=label_font, stroke_width=4)
+        label_width = label_box[2] - label_box[0]
+        label_x = x - label_width - 24 if x > canvas.width * 0.7 else x + 24
+        draw.text((label_x, y-20), place["name"], font=label_font, fill=style["text_color"],
                   stroke_width=4, stroke_fill=style["paper_color"])
 
-    draw.text((margin, 36), cfg["project"]["title"], font=font(54, True), fill=style["text_color"])
+    title = title_override or cfg["project"]["title"]
+    draw.text((margin, 50), title, font=font(54, True), fill=style["text_color"])
     note = "Concept line — modern route not yet supplied" if is_concept else "Modern route geometry"
     footer = f"{note}  ·  {basemap['attribution']}"
     draw.text((margin, margin+map_height+38), footer, font=font(24), fill=style["text_color"])
@@ -133,3 +150,16 @@ def render_project(config_path: Path, output_path: Path | None = None) -> Path:
     output.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(output, "PNG", optimize=True)
     return output
+
+
+def render_collection(config_path: Path) -> list[Path]:
+    """Render the overview and every configured overlapping route detail."""
+    config_path = config_path.resolve()
+    root = config_path.parent.parent
+    cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    outputs = []
+    for profile in cfg["render_profiles"]:
+        frame = {key: profile[key] for key in ("west", "south", "east", "north", "width_px")}
+        output = root / "outputs" / f"{profile['name']}.png"
+        outputs.append(render_project(config_path, output, frame, profile["title"]))
+    return outputs
