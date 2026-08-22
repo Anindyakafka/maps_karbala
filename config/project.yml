@@ -1,0 +1,27 @@
+project:
+  title: "Karbala to Nadia"
+  subtitle: "A modern route on a historical world map"
+places:
+  origin: {name: "Karbala, Iraq", longitude: 44.0249, latitude: 32.6160}
+  destination:
+    name: "Krishnanagar, Nadia, West Bengal, India"
+    longitude: 88.5014
+    latitude: 23.4009
+route:
+  path: "data/routes/karbala_to_nadia.geojson"
+  fallback: "geodesic-concept-line"
+basemap:
+  name: "Bartholomew world map"
+  tile_url: "https://mapseries-tilesets.s3.amazonaws.com/bartholomew-world/{z}/{x}/{y}.png"
+  zoom: 4
+  cache_dir: "data/tiles/bartholomew-world"
+  user_agent: "maps-karbala/0.1 (research image project)"
+  attribution: "Bartholomew's Times Survey Atlas of the World (1920), National Library of Scotland"
+frame: {west: 37.0, south: 16.0, east: 96.0, north: 38.0, width_px: 3200, margin_px: 150}
+style:
+  route_color: "#9f2f25"
+  route_outline: "#f4e7cc"
+  marker_fill: "#17130f"
+  text_color: "#17130f"
+  paper_color: "#eee1c4"
+  route_width_px: 16

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "karbala-map"
+version = "0.1.0"
+description = "Render a modern Karbala-to-Nadia route over NLS historical map tiles"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["Pillow>=10.0", "pyproj>=3.6", "PyYAML>=6.0", "requests>=2.31"]
+
+[project.scripts]
+karbala-map = "karbala_map.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
